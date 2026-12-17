@@ -18,6 +18,25 @@
       "datasourceTemplate": "docker"
     }
   ],
+  "packageRules": [
+    {
+      "description": "Automerge all updates to renovate",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["renovate"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "automerge": true,
+      "automergeType": "pr",
+      "autoApprove": true
+    },
+    {
+      "description": "Automerge non-major updates to most Bazel modules and .bazelversion",
+      "matchManagers": ["bazel", "bazel-module", "bazelisk"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "autoApprove": true
+    }
+  ],
   "ignorePaths": [
     "websites/sites/archive.avm99963.com/src/**"
   ],
