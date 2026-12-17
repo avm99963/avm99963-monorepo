@@ -1,0 +1,29 @@
+{
+  "host": "gomodules.avm99963.com",
+  "rules": [
+    {
+      "patterns": [
+        "forks/*",
+        "gitwatcher",
+        "google-groups-takeout",
+        "hgu-sipsettings-reverter",
+        "hichip2mqtt",
+        "twpt-server",
+        "vulnzybot",
+        "webext",
+        "zenithplanner"
+      ],
+      "repo": "https://gerrit.avm99963.com/gomodules/{path}",
+      "home": "https://gerrit.avm99963.com/plugins/gitiles/gomodules/{path}",
+      "dir": "https://gerrit.avm99963.com/plugins/gitiles/gomodules/{path}/+/HEAD{/dir}",
+      "file": "https://gerrit.avm99963.com/plugins/gitiles/gomodules/{path}/+/HEAD{/dir}/{file}#{line}"
+    },
+    {
+      "patterns": ["*"],
+      "repo": "https://gerrit.avm99963.com/{path}",
+      "home": "https://gerrit.avm99963.com/plugins/gitiles/{path}",
+      "dir": "https://gerrit.avm99963.com/plugins/gitiles/{path}/+/HEAD{/dir}",
+      "file": "https://gerrit.avm99963.com/plugins/gitiles/{path}/+/HEAD{/dir}/{file}#{line}"
+    }
+  ]
+}

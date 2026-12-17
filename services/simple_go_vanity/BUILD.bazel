@@ -1,0 +1,113 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+load("@rules_img//img:image.bzl", "image_index", "image_manifest")
+load("@rules_img//img:layer.bzl", "layer_from_tar")
+load("@rules_img//img:load.bzl", "image_load")
+load("@rules_img//img:push.bzl", "image_push")
+load("@rules_multirun//:defs.bzl", "multirun")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+
+go_library(
+    name = "simple_go_vanity_lib",
+    srcs = [
+        "config.go",
+        "handler.go",
+        "main.go",
+        "paths.go",
+    ],
+    importpath = "avm99963-monorepo/services/simple_go_vanity",
+    visibility = ["//visibility:private"],
+)
+
+go_binary(
+    name = "simple_go_vanity",
+    embed = [":simple_go_vanity_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "simple_go_vanity_test",
+    size = "small",
+    srcs = [
+        "config_test.go",
+        "handler_test.go",
+    ],
+    embed = [":simple_go_vanity_lib"],
+)
+
+pkg_tar(
+    name = "simple_go_vanity_tar",
+    srcs = [":simple_go_vanity"],
+    mode = "0755",
+    owner = "0.0",
+    package_dir = "/",
+)
+
+layer_from_tar(
+    name = "simple_go_vanity_layer",
+    src = ":simple_go_vanity_tar",
+)
+
+image_manifest(
+    name = "image",
+    base = "@distroless_base",
+    entrypoint = ["/simple_go_vanity"],
+    layers = [":simple_go_vanity_layer"],
+    user = "65532:65532",
+)
+
+image_index(
+    name = "server",
+    annotations = {
+        "org.opencontainers.image.title": "simple_go_vanity",
+        "org.opencontainers.image.description": "A simple Go vanity import redirector.",
+        "org.opencontainers.image.source": "https://gerrit.avm99963.com/plugins/gitiles/avm99963-monorepo/+/HEAD/services/simple_go_vanity",
+        "org.opencontainers.image.authors": "Adrià Vilanova Martínez (avm99963)",
+        "org.opencontainers.image.version": "{{if .STABLE_REVISION}}v0.0.{{.STABLE_REVISION}}{{else}}{{end}}",
+        "org.opencontainers.image.revision": "{{if and .STABLE_GIT_COMMIT (eq .STABLE_GIT_DIRTY \"clean\")}}{{.STABLE_GIT_COMMIT}}{{else}}{{end}}",
+        "org.opencontainers.image.created": "{{if .FORMATTED_DATE_RFC3339}}{{.FORMATTED_DATE_RFC3339}}{{end}}",
+    },
+    manifests = [":image"],
+    platforms = [
+        "//tools/platforms:linux_amd64",
+        "//tools/platforms:linux_arm64",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+image_push(
+    name = "push_private",
+    image = ":server",
+    registry = "docker-registry.corp.avm99963.com",
+    repository = "simple-go-vanity",
+    stamp = "enabled",
+    tag_list = [
+        "latest",
+        "{{if .STABLE_REVISION}}v0.0.{{.STABLE_REVISION}}{{else}}{{end}}",
+    ],
+)
+
+image_push(
+    name = "push_ghcr",
+    image = ":server",
+    registry = "ghcr.io",
+    repository = "avm99963/simple-go-vanity",
+    stamp = "enabled",
+    tag_list = [
+        "latest",
+        "{{if .STABLE_REVISION}}v0.0.{{.STABLE_REVISION}}{{else}}{{end}}",
+    ],
+)
+
+multirun(
+    name = "push_all",
+    commands = [
+        ":push_private",
+        ":push_ghcr",
+    ],
+)
+
+image_load(
+    name = "load_image",
+    image = ":image",
+    tag = "simple-go-vanity:latest",
+)
